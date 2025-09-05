@@ -1,0 +1,48 @@
+# Login to docker hub
+## docker login --username=shanjanaarajan
+
+# Copy this file to the server where you want to deploy the images
+
+
+# Push the images
+## docker-compose -f docker-compose.yml push
+# Pull the images
+## docker-compose -f docker-compose.yml pull
+# To run, in power shell execute the below command
+## docker-compose  -f docker-compose.yml up --build --force-recreate -d
+#version: "3.7"
+ 
+
+services:
+ 
+  api-gfit:
+    # this is the container name
+    container_name: api-gfit
+    # this is the image docker composes
+    image: 'shanjanaarajan/api-gfit:v1'
+    build:
+      context: .
+      dockerfile: Api.GFit_Web/Dockerfile
+    ports:
+      - "8411:8080"  
+      - "8412:443"  
+    environment:
+      - "ASPNETCORE_URLS=https://+;http://+"
+      - Kestrel__Certificates__Default__Path=/https/STAR_gdinexus_com.pfx
+      - Kestrel__Certificates__Default__Password=SecretPassword
+      - ConnectionStrings__DefaultConnection=Server=win2022ggvm3.centralindia.cloudapp.azure.com,1433;Database=GFITDEV;User=sa;Password=Testdb99!!
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "https://localhost:8412/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+
+volumes:
+  gfit-data:
+
+networks:
+  default:
+    driver: bridge
